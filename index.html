@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRIEDZ — نظام إدارة الصلاحية والباركود</title>
+  <meta name="theme-color" content="#C8102E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FRIEDZ" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <style>
+    :root {
+      --red: #C8102E;
+      --dark: #111111;
+      --card: #1C1C1E;
+      --text: #FFFFFF;
+      --muted: #B8B8C2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, var(--red), #7A0618);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 28px; }
+    .hero p { margin: 0; color: rgba(255,255,255,0.92); line-height: 1.7; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      background: var(--red);
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    code {
+      background: rgba(255,255,255,0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>FRIEDZ</h1>
+      <p>حزمة التثبيت الجاهزة (PWA) لنظام إدارة الصلاحية وملصقات الباركود Code 128. ارفع هذا المجلد على استضافة HTTPS مجانية (مثل GitHub Pages أو Cloudflare Pages) ليظهر زر التثبيت على أندرويد، آيفون، والكمبيوتر.</p>
+    </div>
+
+    <div class="card">
+      <h2>تثبيت التطبيق</h2>
+      <p id="statusText">جاري التحقق من جاهزية التثبيت...</p>
+      <button id="installBtn" class="btn" disabled>تثبيت FRIEDZ</button>
+    </div>
+
+    <div class="card">
+      <h2>محتويات الحزمة</h2>
+      <ul>
+        <li><code>index.html</code> — صفحة النظام وربط Service Worker</li>
+        <li><code>manifest.json</code> — إعدادات التطبيق والاسم والألوان والاتجاه RTL</li>
+        <li><code>sw.js</code> — التخزين المؤقت للعمل السريع</li>
+        <li><code>icons/icon.svg</code> — أيقونة FRIEDZ</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    const statusText = document.getElementById('statusText');
+
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      statusText.textContent = 'تنبيه: يجب فتح الملف عبر رابط HTTPS (وليس ملفاً محلياً أو Google Sites) لتفعيل التثبيت.';
+    } else {
+      statusText.textContent = 'جاهز: إذا لم يظهر زر التثبيت تلقائياً، استخدم "إضافة إلى الشاشة الرئيسية" من قائمة المتصفح.';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.disabled = false;
+      statusText.textContent = 'التطبيق جاهز للتثبيت الآن!';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
