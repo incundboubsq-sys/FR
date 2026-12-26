@@ -1,0 +1,21 @@
+{
+  "name": "FRIEDZ - نظام إدارة الصلاحية والباركود",
+  "short_name": "FRIEDZ",
+  "description": "نظام إدارة الصلاحية والباركود لمطاعم FRIEDZ (أقسام القرمشة والساندويج، طباعة Code 128، صلاحيات المدير العام ومديري الفروع).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111111",
+  "theme_color": "#C8102E",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
